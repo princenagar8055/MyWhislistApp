@@ -49,7 +49,7 @@ fun AppBarView(
 
 
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorResource(id = R.color.purple_500)
+            containerColor = colorResource(id = R.color.teal_700)
         )
 
 

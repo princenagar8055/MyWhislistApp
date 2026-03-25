@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation.Companion.keyboardOptions
 import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Colors
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Scaffold
@@ -30,6 +31,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.mywhislistapp.ui.theme.MyFont1
 
 @Composable
 fun AddEditDetailView(
@@ -82,13 +84,17 @@ fun AddEditDetailView(
                 }
 
 
-            }){
+            }, colors = ButtonDefaults.buttonColors(
+                Color.Transparent
+            )){
                 Text(
                    text = if(id!=0L) stringResource(id = R.string.update_wish)
                     else stringResource(R.string.add_wish),
 
                     style = TextStyle(
-                        fontSize = 18.sp
+                        fontSize = 18.sp,
+                        fontFamily = MyFont1,
+                        letterSpacing = 1.2.sp
                     )
 
                 )

@@ -21,11 +21,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Text
 import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.NavController
 import com.example.mywhislistapp.data.DummyWish
 import com.example.mywhislistapp.data.Wish
 
 @Composable
-fun HomeView(){
+fun HomeView(
+    navController: NavController,
+    viewModel: WishViewModel
+){
 
     val context= LocalContext.current
 
@@ -41,7 +45,8 @@ fun HomeView(){
                 contentColor = Color.Black,
                 backgroundColor = Color.Gray,
                 onClick = {
-                    Toast.makeText(context, "FAB Clicked", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "", Toast.LENGTH_SHORT).show()
+                    navController.navigate(Screen.AddScreen.route)
                 })
                 {
                     Icon(imageVector = Icons.Default.Add, contentDescription = null)
