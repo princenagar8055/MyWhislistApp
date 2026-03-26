@@ -45,7 +45,8 @@ fun AddEditDetailView(
                 if(id!=0L) stringResource(id = R.string.update_wish)
                 else stringResource(R.string.add_wish)
             )
-            }
+            {navController.navigateUp()}   // this will help to go back to the previous screen
+            },
             )
     {
 
