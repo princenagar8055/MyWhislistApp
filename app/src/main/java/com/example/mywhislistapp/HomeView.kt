@@ -20,10 +20,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Text
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
-import com.example.mywhislistapp.data.DummyWish
 import com.example.mywhislistapp.data.Wish
+import android.R.attr.id
 
 @Composable
 fun HomeView(
@@ -46,7 +47,8 @@ fun HomeView(
                 backgroundColor = Color.Gray,
                 onClick = {
                     Toast.makeText(context, "", Toast.LENGTH_SHORT).show()
-                    navController.navigate(Screen.AddScreen.route)
+                    navController.navigate(Screen.AddScreen.route+ "/0L")
+
                 })
                 {
                     Icon(imageVector = Icons.Default.Add, contentDescription = null)
@@ -54,13 +56,14 @@ fun HomeView(
         }
       )
     {
+        val wishlist = viewModel.getAllWishes.collectAsState(initial = listOf())
         LazyColumn( modifier = Modifier
             .fillMaxSize()
             .padding(it))
         {
-            items(DummyWish.wishList){
+            items(wishlist.value){
                 wish -> WishItem(wish = wish) {
-
+                    navController.navigate(Screen.AddScreen.route + "/$id" )
             }
             }
         }

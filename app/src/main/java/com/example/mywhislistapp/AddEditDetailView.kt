@@ -1,25 +1,25 @@
 package com.example.mywhislistapp
 
-import android.inputmethodservice.Keyboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation.Companion.keyboardOptions
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Colors
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Scaffold
+import androidx.compose.material.rememberScaffoldState
 
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,7 +31,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.mywhislistapp.data.Wish
 import com.example.mywhislistapp.ui.theme.MyFont1
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddEditDetailView(
@@ -39,14 +41,33 @@ fun AddEditDetailView(
     viewModel: WishViewModel,
     navController: NavController
 ){
+    val snackMessage = remember {
+        mutableStateOf(" ")
+    }
+
+    val scope = rememberCoroutineScope()
+    val scaffoldState= rememberScaffoldState()
+
+    if(id !=0L){
+        val wish = viewModel.getAWishById(id).collectAsState(initial = Wish(0L,"",""))
+        viewModel.wishTitleState = wish.value.title
+        viewModel.wishDescriptionState=wish.value.description
+    }else
+    {
+        viewModel.wishTitleState=""
+        viewModel.wishDescriptionState=""
+    }
+
     Scaffold(
+        scaffoldState = scaffoldState,
         topBar = {
             AppBarView(title =
                 if(id!=0L) stringResource(id = R.string.update_wish)
-                else stringResource(R.string.add_wish)
+                else stringResource(id= R.string.add_wish)
             )
             {navController.navigateUp()}   // this will help to go back to the previous screen
             },
+
             )
     {
 
@@ -78,12 +99,30 @@ fun AddEditDetailView(
 
                 if(viewModel.wishTitleState.isNotEmpty() &&
                     viewModel.wishDescriptionState.isNotEmpty()){
-                    //Todo update wish (cause it is not empty means it already has data)
+                    if(id!=0L){
+                        //Todo update wish
+                    }else{
+                        //todo add wish
+                        viewModel.addWish(
+                            Wish(
+                                title = viewModel.wishTitleState.trim(),
+                                description = viewModel.wishDescriptionState.trim()
+                            )
+
+                        )
+                        snackMessage.value= "THE WISH HAS BEEN CREATED "
+                    }
+
 
                 }else{
-                    //todo add wish
+
+                    snackMessage.value = "Enter field to create a wish"
                 }
 
+                scope.launch {
+                    scaffoldState.snackbarHostState.showSnackbar(snackMessage.value)
+                    navController.navigateUp()
+                }
 
             }, colors = ButtonDefaults.buttonColors(
                 Color.Transparent
