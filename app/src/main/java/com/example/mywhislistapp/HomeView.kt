@@ -25,7 +25,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
 import com.example.mywhislistapp.data.Wish
 import android.R.attr.id
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.DismissValue
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.FractionalThreshold
+import androidx.compose.material.SwipeToDismiss
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.rememberDismissState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HomeView(
     navController: NavController,
@@ -35,6 +48,7 @@ fun HomeView(
     val context= LocalContext.current
 
     Scaffold(
+        containerColor = Color.DarkGray,
       topBar =  { AppBarView(title = "WISHLIST APP",{
           Toast.makeText(context, "CLICKED", Toast.LENGTH_SHORT).show()
 
@@ -59,13 +73,49 @@ fun HomeView(
         val wishlist = viewModel.getAllWishes.collectAsState(initial = listOf())
         LazyColumn( modifier = Modifier
             .fillMaxSize()
-            .padding(it))
-        {
-            items(wishlist.value){
-                wish -> WishItem(wish = wish) {
-                    val id = wish.id
-                    navController.navigate(Screen.AddScreen.route + "/$id" )
-            }
+            .padding(it)){
+            items(wishlist.value,key={wish->wish.id}){
+                wish ->
+                val dismissState = rememberDismissState(
+                    confirmStateChange =  {
+                        if(it== DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
+                            viewModel.deleteAWish(wish)  // the swiping removes the data from app also from the databse
+                        }
+                        true
+                    }
+                )
+
+                SwipeToDismiss(
+                    state = dismissState,
+                    background ={
+
+                        val color by animateColorAsState(
+                            if(dismissState.dismissDirection
+                                == DismissDirection.EndToStart)Color.Red else Color.Transparent
+                            , label = ""
+                        )
+
+                        val alignment = Alignment.CenterEnd
+                        Box(
+                            Modifier.fillMaxSize().background(color).padding(horizontal = 20.dp),
+                            contentAlignment = alignment
+                        ){
+                            Icon(Icons.Default.Delete,
+                                contentDescription = "DELETE ICON",
+                                tint = Color.White)
+                        }
+                    },
+                    directions = setOf( DismissDirection.EndToStart),
+                    dismissThresholds = { FractionalThreshold(0.25f)},
+                    dismissContent = {
+                        WishItem(wish = wish) {
+                            val id = wish.id
+                            navController.navigate(Screen.AddScreen.route + "/$id" )
+                        }
+                    }
+                    )
+
+
             }
         }
     }
